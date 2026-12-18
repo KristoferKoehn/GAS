@@ -1,0 +1,12 @@
+[configuration]
+
+entry_symbol = "gas_library_init"
+compatibility_minimum = "4.8"
+reloadable = true
+
+[libraries]
+
+; Shipped binaries. Add linux/macos/etc. entries here after building those
+; libraries into res://addons/gas/bin/.
+windows.debug.x86_64 = "res://addons/gas/bin/gas.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/gas/bin/gas.windows.template_release.x86_64.dll"
