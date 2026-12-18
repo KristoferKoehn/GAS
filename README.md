@@ -14,7 +14,7 @@ The binary matrix is built by the [GitHub Actions build workflow](.github/workfl
 
 ## Requirements
 
-- Godot **4.8 or newer** (developed and verified with Godot 4.8-stable).
+- Standard **single-precision** Godot **4.8 or newer** (developed and verified with Godot 4.8-stable).
 - Building from source additionally requires Python 3.8+ and SCons, plus a C++17 compiler.
 - A matching `godot-cpp` checkout in `thirdparty/godot-cpp` (`10.0.1-stable`, targeting GDExtension API 4.8, was used here).
 
@@ -80,6 +80,8 @@ python package_addon.py
 ```
 
 The archive is written to `dist/gas-addon.zip`. The packaging script verifies that every library declared in `gas.gdextension` exists inside the addon.
+
+To build the release bundle set (combined and per-platform addon ZIPs plus checksums), run `python package_release.py` after all target binaries are present. Its output goes to `dist/release-assets/`.
 
 ## Quick start
 
@@ -221,7 +223,9 @@ GAS/
     LICENSE
   project.godot           development project, demo main scene
   SConstruct              native build (outputs into addons/gas/bin/)
-  package_addon.py        builds dist/gas-addon.zip
+  package_addon.py        builds the combined dist/gas-addon.zip
+  package_release.py      builds dist/release-assets/ (combined + per-platform ZIPs)
+  .github/workflows/      native-runner release binary builds
   src/                    C++ sources
     api/                  GDExtension-facing classes
     core/                 lexer, parser, AST, evaluator, engine

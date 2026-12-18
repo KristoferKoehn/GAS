@@ -31,7 +31,7 @@ The packaged addon includes single-precision debug and release libraries for:
 - Android: `arm64`, `arm32`, `x86_64`, and `x86_32`
 - Web: `wasm32`, with both threaded and non-threaded variants
 
-The manifest lists every target; Godot loads the binary matching the current platform and build. iOS is not included.
+The manifest lists every target; Godot loads the binary matching the current platform and build. These binaries target standard **single-precision** Godot builds. iOS is not included.
 
 For Web exports, enable **Extensions Support** in the Web export preset (and cross-origin isolation as required by Godot). For Android, enable the ABI(s) you ship in the Android export preset.
 
