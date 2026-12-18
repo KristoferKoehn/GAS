@@ -62,8 +62,8 @@ jobs:
         with:
           name: gas-linux-x86_64
           path: |
-            addons/gas/bin/gas.linux.template_debug.x86_64.so
-            addons/gas/bin/gas.linux.template_release.x86_64.so
+            addons/gas/bin/libgas.linux.template_debug.x86_64.so
+            addons/gas/bin/libgas.linux.template_release.x86_64.so
           if-no-files-found: error
 
   macos-universal:
@@ -85,16 +85,16 @@ jobs:
         run: scons platform=macos arch=universal target=template_release -j"$(sysctl -n hw.ncpu)"
       - name: Sign universal libraries
         run: |
-          lipo -info addons/gas/bin/gas.macos.template_debug.universal.dylib
-          lipo -info addons/gas/bin/gas.macos.template_release.universal.dylib
-          codesign --force --sign - addons/gas/bin/gas.macos.template_debug.universal.dylib
-          codesign --force --sign - addons/gas/bin/gas.macos.template_release.universal.dylib
+          lipo -info addons/gas/bin/libgas.macos.template_debug.universal.dylib
+          lipo -info addons/gas/bin/libgas.macos.template_release.universal.dylib
+          codesign --force --sign - addons/gas/bin/libgas.macos.template_debug.universal.dylib
+          codesign --force --sign - addons/gas/bin/libgas.macos.template_release.universal.dylib
       - uses: actions/upload-artifact@v7
         with:
           name: gas-macos-universal
           path: |
-            addons/gas/bin/gas.macos.template_debug.universal.dylib
-            addons/gas/bin/gas.macos.template_release.universal.dylib
+            addons/gas/bin/libgas.macos.template_debug.universal.dylib
+            addons/gas/bin/libgas.macos.template_release.universal.dylib
           if-no-files-found: error
 
   android:
@@ -125,14 +125,14 @@ jobs:
         with:
           name: gas-android
           path: |
-            addons/gas/bin/gas.android.template_debug.arm64.so
-            addons/gas/bin/gas.android.template_release.arm64.so
-            addons/gas/bin/gas.android.template_debug.arm32.so
-            addons/gas/bin/gas.android.template_release.arm32.so
-            addons/gas/bin/gas.android.template_debug.x86_64.so
-            addons/gas/bin/gas.android.template_release.x86_64.so
-            addons/gas/bin/gas.android.template_debug.x86_32.so
-            addons/gas/bin/gas.android.template_release.x86_32.so
+            addons/gas/bin/libgas.android.template_debug.arm64.so
+            addons/gas/bin/libgas.android.template_release.arm64.so
+            addons/gas/bin/libgas.android.template_debug.arm32.so
+            addons/gas/bin/libgas.android.template_release.arm32.so
+            addons/gas/bin/libgas.android.template_debug.x86_64.so
+            addons/gas/bin/libgas.android.template_release.x86_64.so
+            addons/gas/bin/libgas.android.template_debug.x86_32.so
+            addons/gas/bin/libgas.android.template_release.x86_32.so
           if-no-files-found: error
 
   web:
@@ -161,8 +161,8 @@ jobs:
         with:
           name: gas-web
           path: |
-            addons/gas/bin/gas.web.template_debug.wasm32.wasm
-            addons/gas/bin/gas.web.template_debug.wasm32.nothreads.wasm
-            addons/gas/bin/gas.web.template_release.wasm32.wasm
-            addons/gas/bin/gas.web.template_release.wasm32.nothreads.wasm
+            addons/gas/bin/libgas.web.template_debug.wasm32.wasm
+            addons/gas/bin/libgas.web.template_debug.wasm32.nothreads.wasm
+            addons/gas/bin/libgas.web.template_release.wasm32.wasm
+            addons/gas/bin/libgas.web.template_release.wasm32.nothreads.wasm
           if-no-files-found: error
