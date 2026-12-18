@@ -21,8 +21,8 @@ addon_bin = "addons/gas/bin"
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(
-        "{}/libgas.{}.{}.framework/libgas.{}.{}".format(
-            addon_bin, env["platform"], env["target"], env["platform"], env["target"]
+        "{}/gas.{}.{}.{}.dylib".format(
+            addon_bin, env["platform"], env["target"], env["arch"]
         ),
         source=sources,
     )

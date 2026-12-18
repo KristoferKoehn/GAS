@@ -21,7 +21,8 @@ addons/gas/bin/*.dylib
 addons/gas/bin/*.so
 addons/gas/bin/*.pdb
 addons/gas/bin/*.a
-addons/gas/bin/*.framework/
+addons/gas/bin/*.wasm
+addons/gas/bin/*.dSYM/
 
 # Packaged addon archives
 dist/

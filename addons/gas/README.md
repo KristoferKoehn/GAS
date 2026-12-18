@@ -23,7 +23,17 @@ No editor-plugin enable step is required. Godot loads the `.gdextension` automat
 ### Requirements and platforms
 
 - Godot **4.8 or newer** (developed and verified with Godot 4.8-stable).
-- This package currently ships **Windows x86_64** debug and release libraries. The manifest only declares those binaries. To support another platform, build the extension into this package's `bin/` folder and add the matching entry to `gas.gdextension`; see the repository's main README.
+The packaged addon includes single-precision debug and release libraries for:
+
+- Windows x86_64
+- Linux x86_64
+- macOS universal (x86_64 + arm64)
+- Android: `arm64`, `arm32`, `x86_64`, and `x86_32`
+- Web: `wasm32`, with both threaded and non-threaded variants
+
+The manifest lists every target; Godot loads the binary matching the current platform and build. iOS is not included.
+
+For Web exports, enable **Extensions Support** in the Web export preset (and cross-origin isolation as required by Godot). For Android, enable the ABI(s) you ship in the Android export preset.
 
 ## Quick start
 

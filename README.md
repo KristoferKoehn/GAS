@@ -8,7 +8,9 @@ This is the native rewrite of the original GDScript GAS engine, not a verbatim p
 
 The runtime is self-contained in [addons/gas](addons/gas/). Copy that folder into another Godot project's `addons/` folder, or extract the package produced by `package_addon.py` at the project root. No plugin enable step or build is required for users. See the [addon README](addons/gas/README.md) for the consumer quick start.
 
-This package currently ships **Windows x86_64** debug and release binaries, and [gas.gdextension](addons/gas/gas.gdextension) only declares those. Linux/macOS/mobile support requires building the matching binaries and adding the corresponding library entries.
+The packaged addon includes single-precision debug and release binaries for **Windows x86_64**, **Linux x86_64**, **macOS universal** (x86_64 + arm64), **Android** (`arm64`, `arm32`, `x86_64`, `x86_32`), and **Web** (`wasm32`, threaded and non-threaded). [gas.gdextension](addons/gas/gas.gdextension) declares all of them, and Godot selects the matching build at runtime. iOS is not included.
+
+The binary matrix is built by the [GitHub Actions build workflow](.github/workflows/build-release.yml).
 
 ## Requirements
 
@@ -39,9 +41,15 @@ Release build:
 scons platform=windows use_mingw=yes target=template_release arch=x86_64 -j8
 ```
 
-Linux/macOS: use the matching `platform=` value and omit `use_mingw=yes`. The checked-in [gas.gdextension](addons/gas/gas.gdextension) currently lists only the Windows binaries; add the matching library entry after building for another platform.
+Other targets use the matching `platform=` value and omit `use_mingw=yes`:
+- Linux x86_64: `scons platform=linux arch=x86_64 target=template_release -j8`
+- macOS universal: `scons platform=macos arch=universal target=template_release -j8`
+- Android: set `ANDROID_NDK_ROOT` (NDK r28b / 28.1.13356709) and run `scons platform=android arch=<arm64|arm32|x86_64|x86_32> target=template_release -j8`
+- Web: with Emscripten 4.0.11 active, run `scons platform=web arch=wasm32 target=template_release -j8` (threads) or add `threads=no` for the single-threaded build
 
-The build produces the runtime binary inside `addons/gas/bin/`. Godot resolves it through `addons/gas/gas.gdextension`.
+The `.github/workflows/build-release.yml` workflow builds the complete matrix on GitHub runners and uploads the resulting binaries as workflow artifacts.
+
+The build produces the runtime binary inside `addons/gas/bin/`. Godot resolves it through `addons/gas/gas.gdextension`. Use the matching debug/release build for each platform.
 
 Both the debug and release libraries in this workspace were built and verified on Godot 4.8-stable with the 645-check suite and the demo scene. Use the release output when exporting.
 

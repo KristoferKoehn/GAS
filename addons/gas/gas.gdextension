@@ -6,7 +6,30 @@ reloadable = true
 
 [libraries]
 
-; Shipped binaries. Add linux/macos/etc. entries here after building those
-; libraries into res://addons/gas/bin/.
-windows.debug.x86_64 = "res://addons/gas/bin/gas.windows.template_debug.x86_64.dll"
-windows.release.x86_64 = "res://addons/gas/bin/gas.windows.template_release.x86_64.dll"
+; Windows x86_64
+windows.single.debug.x86_64 = "res://addons/gas/bin/gas.windows.template_debug.x86_64.dll"
+windows.single.release.x86_64 = "res://addons/gas/bin/gas.windows.template_release.x86_64.dll"
+
+; Linux x86_64
+linux.single.debug.x86_64 = "res://addons/gas/bin/gas.linux.template_debug.x86_64.so"
+linux.single.release.x86_64 = "res://addons/gas/bin/gas.linux.template_release.x86_64.so"
+
+; macOS universal (x86_64 + arm64)
+macos.single.debug = "res://addons/gas/bin/gas.macos.template_debug.universal.dylib"
+macos.single.release = "res://addons/gas/bin/gas.macos.template_release.universal.dylib"
+
+; Android ABIs
+android.single.debug.arm64 = "res://addons/gas/bin/gas.android.template_debug.arm64.so"
+android.single.release.arm64 = "res://addons/gas/bin/gas.android.template_release.arm64.so"
+android.single.debug.arm32 = "res://addons/gas/bin/gas.android.template_debug.arm32.so"
+android.single.release.arm32 = "res://addons/gas/bin/gas.android.template_release.arm32.so"
+android.single.debug.x86_64 = "res://addons/gas/bin/gas.android.template_debug.x86_64.so"
+android.single.release.x86_64 = "res://addons/gas/bin/gas.android.template_release.x86_64.so"
+android.single.debug.x86_32 = "res://addons/gas/bin/gas.android.template_debug.x86_32.so"
+android.single.release.x86_32 = "res://addons/gas/bin/gas.android.template_release.x86_32.so"
+
+; WebAssembly (threaded and single-threaded)
+web.single.debug.threads.wasm32 = "res://addons/gas/bin/gas.web.template_debug.wasm32.wasm"
+web.single.release.threads.wasm32 = "res://addons/gas/bin/gas.web.template_release.wasm32.wasm"
+web.single.debug.wasm32 = "res://addons/gas/bin/gas.web.template_debug.wasm32.nothreads.wasm"
+web.single.release.wasm32 = "res://addons/gas/bin/gas.web.template_release.wasm32.nothreads.wasm"

@@ -1,0 +1,168 @@
+name: Build release binaries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x86_64:
+    name: Windows x86_64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: egor-tensin/setup-mingw@v2
+        with:
+          version: "12.2.0"
+      - name: Install SCons
+        shell: bash
+        run: python -m pip install scons
+      - name: Clone godot-cpp
+        shell: bash
+        run: git clone --depth 1 --branch 10.0.1-stable https://github.com/godotengine/godot-cpp.git thirdparty/godot-cpp
+      - name: Build debug
+        shell: pwsh
+        run: |
+          scons platform=windows arch=x86_64 target=template_debug use_mingw=yes -j4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build release
+        shell: pwsh
+        run: scons platform=windows arch=x86_64 target=template_release use_mingw=yes -j4
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gas-windows-x86_64
+          path: |
+            addons/gas/bin/gas.windows.template_debug.x86_64.dll
+            addons/gas/bin/gas.windows.template_release.x86_64.dll
+          if-no-files-found: error
+
+  linux-x86_64:
+    name: Linux x86_64
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install SCons
+        run: python -m pip install scons
+      - name: Clone godot-cpp
+        run: git clone --depth 1 --branch 10.0.1-stable https://github.com/godotengine/godot-cpp.git thirdparty/godot-cpp
+      - name: Build debug
+        run: scons platform=linux arch=x86_64 target=template_debug -j"$(nproc)"
+      - name: Build release
+        run: scons platform=linux arch=x86_64 target=template_release -j"$(nproc)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gas-linux-x86_64
+          path: |
+            addons/gas/bin/gas.linux.template_debug.x86_64.so
+            addons/gas/bin/gas.linux.template_release.x86_64.so
+          if-no-files-found: error
+
+  macos-universal:
+    name: macOS universal
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install SCons
+        run: python -m pip install scons
+      - name: Clone godot-cpp
+        run: git clone --depth 1 --branch 10.0.1-stable https://github.com/godotengine/godot-cpp.git thirdparty/godot-cpp
+      - name: Build debug
+        run: scons platform=macos arch=universal target=template_debug -j"$(sysctl -n hw.ncpu)"
+      - name: Build release
+        run: scons platform=macos arch=universal target=template_release -j"$(sysctl -n hw.ncpu)"
+      - name: Sign universal libraries
+        run: |
+          lipo -info addons/gas/bin/gas.macos.template_debug.universal.dylib
+          lipo -info addons/gas/bin/gas.macos.template_release.universal.dylib
+          codesign --force --sign - addons/gas/bin/gas.macos.template_debug.universal.dylib
+          codesign --force --sign - addons/gas/bin/gas.macos.template_release.universal.dylib
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gas-macos-universal
+          path: |
+            addons/gas/bin/gas.macos.template_debug.universal.dylib
+            addons/gas/bin/gas.macos.template_release.universal.dylib
+          if-no-files-found: error
+
+  android:
+    name: Android ABIs
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28b
+          link-to-sdk: true
+      - name: Install SCons
+        run: python -m pip install scons
+      - name: Clone godot-cpp
+        run: git clone --depth 1 --branch 10.0.1-stable https://github.com/godotengine/godot-cpp.git thirdparty/godot-cpp
+      - name: Build Android ABIs
+        run: |
+          for arch in arm64 arm32 x86_64 x86_32; do
+            for target in template_debug template_release; do
+              scons platform=android arch="$arch" target="$target" -j"$(nproc)"
+            done
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gas-android
+          path: |
+            addons/gas/bin/gas.android.template_debug.arm64.so
+            addons/gas/bin/gas.android.template_release.arm64.so
+            addons/gas/bin/gas.android.template_debug.arm32.so
+            addons/gas/bin/gas.android.template_release.arm32.so
+            addons/gas/bin/gas.android.template_debug.x86_64.so
+            addons/gas/bin/gas.android.template_release.x86_64.so
+            addons/gas/bin/gas.android.template_debug.x86_32.so
+            addons/gas/bin/gas.android.template_release.x86_32.so
+          if-no-files-found: error
+
+  web:
+    name: WebAssembly
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: emscripten-core/setup-emsdk@v16
+        with:
+          version: "4.0.11"
+      - name: Install SCons
+        run: python -m pip install scons
+      - name: Clone godot-cpp
+        run: git clone --depth 1 --branch 10.0.1-stable https://github.com/godotengine/godot-cpp.git thirdparty/godot-cpp
+      - name: Build WebAssembly
+        run: |
+          for target in template_debug template_release; do
+            scons platform=web arch=wasm32 target="$target" -j"$(nproc)"
+            scons platform=web arch=wasm32 target="$target" threads=no -j"$(nproc)"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gas-web
+          path: |
+            addons/gas/bin/gas.web.template_debug.wasm32.wasm
+            addons/gas/bin/gas.web.template_debug.wasm32.nothreads.wasm
+            addons/gas/bin/gas.web.template_release.wasm32.wasm
+            addons/gas/bin/gas.web.template_release.wasm32.nothreads.wasm
+          if-no-files-found: error
