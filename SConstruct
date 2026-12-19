@@ -21,8 +21,8 @@ addon_bin = "addons/gas/bin"
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(
-        "{}/{}gas.{}.{}.{}.dylib".format(
-            addon_bin, env["SHLIBPREFIX"], env["platform"], env["target"], env["arch"]
+        "{}/gas.{}.{}.{}.dylib".format(
+            addon_bin, env["platform"], env["target"], env["arch"]
         ),
         source=sources,
     )
@@ -34,9 +34,7 @@ elif env["platform"] == "ios":
     )
 else:
     library = env.SharedLibrary(
-        "{}/{}gas{}{}".format(
-            addon_bin, env["SHLIBPREFIX"], env["suffix"], env["SHLIBSUFFIX"]
-        ),
+        "{}/gas{}{}".format(addon_bin, env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
 
